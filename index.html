@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0a1017">
+<title>Treple A — المقر الافتراضي</title>
+<link rel="stylesheet" href="assets/app.css">
+<link rel="icon" href="assets/logo-plate.png" type="image/png">
+</head>
+<body>
+
+<!-- ============ بوابة العميل (رابط مفلتر) ============ -->
+<section id="portalView" class="portal" hidden>
+  <div class="portal-inner">
+    <div class="portal-head">
+      <div class="brand">
+        <img class="logo" src="assets/logo-mono.png" alt="Treple A">
+        <span class="brand-txt"><strong id="portalCompany">Treple A</strong><small>بوابة العميل</small></span>
+      </div>
+      <span class="pill cyan" id="portalUpdated">—</span>
+    </div>
+    <h1 id="portalClient">—</h1>
+    <p class="portal-sub" id="portalStage">—</p>
+    <div class="portal-next" id="portalNext"></div>
+    <h2 class="portal-h2">المخرجات والتسليمات</h2>
+    <div id="portalTasks" class="portal-list"></div>
+    <h2 class="portal-h2">الأفكار اللي اشتغلنا عليها</h2>
+    <div id="portalIdeas" class="portal-list"></div>
+    <p class="portal-foot">دي صفحة مشاركة للعرض بس: بتعرض مشروعك ومخرجاته. مش بتعرض أي بيانات داخلية للفريق، ومش بتسمح بأي تعديل.</p>
+  </div>
+</section>
+
+<!-- ============ التطبيق ============ -->
+<div class="app" id="appRoot">
+
+  <header class="topbar">
+    <div class="brand">
+      <img class="logo" src="assets/logo-mono.png" alt="Treple A">
+      <span class="brand-txt"><strong id="companyName">Treple A</strong><small>المقر الافتراضي</small></span>
+    </div>
+
+    <nav class="tabs" id="tabs" role="tablist">
+      <button class="tab on" data-view="office">المقر</button>
+      <button class="tab" data-view="board">المهام</button>
+      <button class="tab" data-view="today">اليوم <span class="badge-dot" id="todayDot" hidden></span></button>
+      <button class="tab" data-view="clients">العملاء والأفكار</button>
+      <button class="tab" data-view="settings">الإعدادات</button>
+    </nav>
+
+    <div class="topbar-actions">
+      <button class="btn ghost sm" id="roleBtn" title="معاينة الدور">المالك</button>
+      <button class="btn ghost sm" id="viewToggle" title="تبديل بين 3D و 2D">عرض 2D</button>
+      <span class="save-state" id="saveState">محفوظ</span>
+    </div>
+  </header>
+
+  <main class="main">
+
+    <!-- المقر -->
+    <section class="view on" id="view-office">
+      <div class="stage">
+        <canvas id="scene"></canvas>
+        <div class="stage-hint">اسحب لتدوير المقر · قرّب بصباعين · اضغط على شخص أو قسم</div>
+        <div class="legend" id="legend"></div>
+        <button class="btn ghost sm quicknav-btn" id="quicknavBtn">تنقّل سريع</button>
+        <div class="quicknav" id="quicknav" hidden></div>
+        <div class="banner" id="demoBanner" hidden>
+          <span>في شخصيات وبيانات <b>تجريبية</b> للعرض بس.</span>
+          <button class="btn tiny" id="demoBannerBtn">امسحها</button>
+        </div>
+        <div class="no3d" id="no3d" hidden>
+          <p>الجهاز ده مش بيشغّل الرسم ثلاثي الأبعاد، فاتحلك نفس المقر في وضع 2D — كل الوظائف زي ما هي.</p>
+        </div>
+      </div>
+      <div class="view2d" id="view2d" hidden></div>
+    </section>
+
+    <!-- المهام -->
+    <section class="view" id="view-board">
+      <div class="section-head">
+        <h2>لوحة المهام</h2>
+        <div class="head-actions">
+          <select id="boardFilter" class="input sm">
+            <option value="">كل العملاء</option>
+          </select>
+          <button class="btn primary sm" id="addTaskBtn">+ مهمة</button>
+        </div>
+      </div>
+      <div class="board" id="board"></div>
+    </section>
+
+    <!-- اليوم -->
+    <section class="view" id="view-today">
+      <div class="section-head">
+        <h2>لوحة اليوم</h2>
+        <span class="pill" id="todayDate">—</span>
+      </div>
+      <div class="today-grid" id="todayGrid"></div>
+      <div class="section-head sub">
+        <h3>آخر النشاط</h3>
+      </div>
+      <ul class="activity" id="activity"></ul>
+    </section>
+
+    <!-- العملاء والأفكار -->
+    <section class="view" id="view-clients">
+      <div class="section-head">
+        <h2>العملاء والأفكار</h2>
+        <div class="head-actions">
+          <button class="btn ghost sm" id="addIdeaBtn">+ فكرة</button>
+          <button class="btn primary sm" id="addClientBtn">+ عميل</button>
+        </div>
+      </div>
+      <div class="clients" id="clients"></div>
+    </section>
+
+    <!-- الإعدادات -->
+    <section class="view" id="view-settings">
+      <div class="section-head"><h2>الإعدادات</h2></div>
+      <div class="settings" id="settings"></div>
+    </section>
+
+  </main>
+
+  <!-- بطاقة الشخص / القسم / المهمة -->
+  <aside class="card-panel" id="cardPanel" hidden>
+    <button class="close" id="cardClose" aria-label="إغلاق">×</button>
+    <div id="cardBody"></div>
+  </aside>
+  <div class="scrim" id="scrim" hidden></div>
+
+  <!-- مودال -->
+  <div class="modal" id="modal" hidden>
+    <div class="modal-box" role="dialog" aria-modal="true">
+      <div class="modal-head">
+        <h3 id="modalTitle">—</h3>
+        <button class="close" id="modalClose" aria-label="إغلاق">×</button>
+      </div>
+      <div class="modal-body" id="modalBody"></div>
+      <div class="modal-foot" id="modalFoot"></div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" hidden></div>
+</div>
+
+<div id="selftestBox" hidden></div>
+
+<script src="vendor/three.min.js"></script>
+<script src="assets/store.js"></script>
+<script src="assets/office3d.js"></script>
+<script src="assets/panels.js"></script>
+<script src="assets/ui.js"></script>
+</body>
+</html>
