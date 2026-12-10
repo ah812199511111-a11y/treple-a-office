@@ -20,6 +20,11 @@
       </div>
       <span class="pill cyan" id="portalUpdated">—</span>
     </div>
+    <nav class="portal-nav" id="portalNav">
+      <button data-target="portalNext">الخطوة الجاية</button>
+      <button data-target="portalTasks">المخرجات</button>
+      <button data-target="portalIdeas">الأفكار</button>
+    </nav>
     <h1 id="portalClient">—</h1>
     <p class="portal-sub" id="portalStage">—</p>
     <div class="portal-next" id="portalNext"></div>
@@ -35,6 +40,7 @@
 <div class="app" id="appRoot">
 
   <header class="topbar">
+    <button class="backbtn" id="backBtn" hidden aria-label="رجوع">→ رجوع</button>
     <div class="brand">
       <img class="logo" src="assets/logo-mono.png" alt="Treple A">
       <span class="brand-txt"><strong id="companyName">Treple A</strong><small>المقر الافتراضي</small></span>
@@ -125,6 +131,7 @@
 
   <!-- بطاقة الشخص / القسم / المهمة -->
   <aside class="card-panel" id="cardPanel" hidden>
+    <button class="panel-back" id="cardBack">→ رجوع</button>
     <button class="close" id="cardClose" aria-label="إغلاق">×</button>
     <div id="cardBody"></div>
   </aside>
@@ -135,7 +142,10 @@
     <div class="modal-box" role="dialog" aria-modal="true">
       <div class="modal-head">
         <h3 id="modalTitle">—</h3>
-        <button class="close" id="modalClose" aria-label="إغلاق">×</button>
+        <div class="mh-actions">
+          <button class="modal-back" id="modalBack">→ رجوع</button>
+          <button class="close" id="modalClose" aria-label="إغلاق">×</button>
+        </div>
       </div>
       <div class="modal-body" id="modalBody"></div>
       <div class="modal-foot" id="modalFoot"></div>

@@ -9,6 +9,8 @@
   var role = 'owner';
   var use2D = false;
   var threeOK = false;
+  var panelMeta = null, modalOpen = false, previewOpen = false;
+  var navDepth = 0, applying = false;
 
   function $(id) { return document.getElementById(id); }
   function esc(s) { return P.esc(s); }
@@ -43,6 +45,13 @@
     try {
       var snap = decodeSnap(raw);
       P.renderPortal(snap, pv);
+      var nav = document.getElementById('portalNav');
+      if (nav) nav.querySelectorAll('[data-target]').forEach(function (b) {
+        b.addEventListener('click', function () {
+          var el = document.getElementById(b.getAttribute('data-target'));
+          if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        });
+      });
     } catch (e) {
       pv.innerHTML = '<div class="portal-inner"><h1>الرابط مش صالح</h1><p class="portal-sub">الرابط ناقص أو اتغيّر. اطلب من Treple A رابط جديد.</p></div>';
     }
@@ -87,7 +96,7 @@
     var dot = $('todayDot');
     dot.hidden = !(b.overdue.length || b.today.length || b.waitingOwner.length);
 
-    if (role === 'client') { showClientPreview(); return; }
+    if (role === 'client') { showClientPreview(true); return; }
 
     if (view === 'office') renderOffice();
     else if (view === 'board') {
@@ -160,10 +169,19 @@
     $('cardBody').innerHTML = html;
     $('cardPanel').hidden = false;
     $('scrim').hidden = false;
+    if (!applying) pushNav();
+    updateBackBtn();
   }
-  function closePanel() { $('cardPanel').hidden = true; $('scrim').hidden = true; }
+  function closePanel(silent) {
+    $('cardPanel').hidden = true;
+    $('scrim').hidden = true;
+    panelMeta = null;
+    updateBackBtn();
+    if (!silent) goBackIfPossible();
+  }
 
   function openMemberCard(id) {
+    panelMeta = { kind: 'member', id: id };
     var m = S.memberOf(id);
     if (!m) return;
     if (threeOK) { window.Office3D.select(id); }
@@ -203,6 +221,7 @@
   }
 
   function openDeptCard(id) {
+    panelMeta = { kind: 'dept', id: id };
     var d = state.departments.find(function (x) { return x.id === id; });
     if (!d) return;
     var ms = state.members.filter(function (m) { return (m.deptIds || []).indexOf(id) >= 0; });
@@ -232,6 +251,7 @@
   }
 
   function openMeetingCard() {
+    panelMeta = { kind: 'meeting' };
     var review = state.tasks.filter(function (t) { return t.status === 'review'; });
     openPanel('<div class="card-head"><div class="av" style="background:#2BC4D8">◫</div>' +
       '<div><h3>غرفة الاجتماعات</h3><div class="sub">مساحة فارغة في النسخة دي</div></div></div>' +
@@ -248,6 +268,7 @@
   }
 
   function openReceptionCard() {
+    panelMeta = { kind: 'reception' };
     openPanel('<div class="card-head"><div class="av" style="background:#2BC4D8">◉</div>' +
       '<div><h3>الاستقبال</h3><div class="sub">مدخل المقر</div></div></div>' +
       '<p style="font-size:13px;color:#b9cbd8">من هنا بتدخل على العملاء والأفكار والتسليم.</p>' +
@@ -274,9 +295,19 @@
       foot.appendChild(btn);
     });
     $('modal').hidden = false;
+    modalOpen = true;
+    if (!applying) pushNav();
+    updateBackBtn();
     return $('modalBody');
   }
-  function closeModal() { $('modal').hidden = true; }
+  function closeModal(silent) {
+    if ($('modal').hidden) return;
+    $('modal').hidden = true;
+    modalOpen = false;
+    updateBackBtn();
+    if (!silent) goBackIfPossible();
+  }
+  function closeModalSilent() { closeModal(true); }
 
   function confirm(title, text, onYes) {
     modal(title, '<p style="font-size:14px;color:#b9cbd8">' + esc(text) + '</p>', [
@@ -517,7 +548,8 @@
     fr.readAsText(file);
   }
 
-  function showClientPreview() {
+  function showClientPreview(silent) {
+    if ($('portalPreview')) { previewOpen = true; updateBackBtn(); return; }
     var snap = S.portalSnapshot(state.settings.portalClientId) || S.portalSnapshot((state.clients[0] || {}).id);
     var node = $('portalView').cloneNode(true);
     node.id = 'portalPreview';
@@ -531,22 +563,45 @@
     bar.innerHTML = '<span>معاينة بوابة العميل — العميل بيشوف مشروعه ومخرجاته بس</span>';
     var back = document.createElement('button');
     back.className = 'btn sm'; back.textContent = 'رجوع للمالك';
-    back.addEventListener('click', function () { node.remove(); setRole('owner'); });
+    back.addEventListener('click', function () { closeClientPreview(); });
     bar.appendChild(back);
     node.querySelector('.portal-inner').prepend(bar);
     document.body.appendChild(node);
     if (snap) P.renderPortal(snap, node);
+    previewOpen = true;
+    if (!silent && !applying) pushNav();
+    updateBackBtn();
+  }
+
+  function closeClientPreview(viaHistory) {
+    var n = $('portalPreview');
+    if (n) n.remove();
+    previewOpen = false;
+    if (role === 'client') { role = 'owner'; S.setSetting('role', 'owner'); }
+    if (viaHistory) { renderAll(); updateBackBtn(); }
+    else goBackIfPossible();
   }
 
   function setRole(r) {
+    if (r === 'client') {
+      role = 'client';
+      S.setSetting('role', 'client');
+      renderAll();
+      if (!applying) pushNav();
+      updateBackBtn();
+      return;
+    }
+    var pn = $('portalPreview');
+    if (pn) pn.remove();
+    previewOpen = false;
     role = r;
     S.setSetting('role', r);
-    if (r !== 'client' && $('portalPreview')) $('portalPreview').remove();
-    if (r === 'client') { renderAll(); return; }
-    // الدور الجديد ممكن ميكونش مسموح له بالتبويب الحالي
     if (view === 'settings' && !can('editSettings')) view = 'office';
     if (view === 'clients' && !can('viewLeads')) view = 'office';
-    go(view);
+    syncTabs();
+    renderAll();
+    if (!applying) pushNav();
+    updateBackBtn();
   }
 
   function cycleRole() {
@@ -556,16 +611,75 @@
     toast('معاينة الدور: ' + roleLabel());
   }
 
+  /* ---------------- الرجوع والتنقل ---------------- */
+  function currentSnap() { return { view: view, panel: panelMeta, preview: previewOpen, role: role }; }
+
+  function pushNav() {
+    navDepth++;
+    try { history.pushState(currentSnap(), '', location.href.split('#')[0]); } catch (e) { navDepth--; }
+  }
+
+  function goBackIfPossible() {
+    if (navDepth > 0) { history.back(); return; }
+    applySnapshot({ view: 'office', panel: null, preview: false, role: role === 'client' ? 'owner' : role });
+  }
+
+  /* الرجوع: بيقفل اللي فوق الأول، وبعدين يرجع للمقر */
+  function back() {
+    if (modalOpen) { closeModal(); return; }
+    if (previewOpen) { closeClientPreview(); return; }
+    if (panelMeta) { closePanel(); return; }
+    if (view !== 'office') { go('office'); return; }
+    toast('أنت في المقر');
+  }
+
+  function reopenPanel(meta) {
+    if (!meta) return;
+    if (meta.kind === 'member') openMemberCard(meta.id);
+    else if (meta.kind === 'dept') openDeptCard(meta.id);
+    else if (meta.kind === 'meeting') openMeetingCard();
+    else if (meta.kind === 'reception') openReceptionCard();
+  }
+
+  function applySnapshot(s) {
+    applying = true;
+    if (!$('modal').hidden) { $('modal').hidden = true; modalOpen = false; }
+    var n = $('portalPreview');
+    if (n) n.remove();
+    previewOpen = false;
+    if (s && s.role) role = s.role;
+    view = (s && s.view) || 'office';
+    if (role === 'client' && !(s && s.preview)) { role = 'owner'; S.setSetting('role', 'owner'); }
+    syncTabs();
+    renderAll();
+    if (s && s.preview) showClientPreview(true);
+    if (s && s.panel && !previewOpen) reopenPanel(s.panel);
+    applying = false;
+    updateBackBtn();
+  }
+
+  function updateBackBtn() {
+    var b = $('backBtn');
+    if (!b) return;
+    b.hidden = !(view !== 'office' || !!panelMeta || modalOpen || previewOpen);
+  }
+
   /* ---------------- التنقل ---------------- */
+  function syncTabs() {
+    document.querySelectorAll('.view').forEach(function (s) { s.classList.remove('on'); });
+    var el = $('view-' + view);
+    if (el) el.classList.add('on');
+    $('tabs').querySelectorAll('.tab').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-view') === view); });
+  }
+
   function go(v) {
     if (role === 'client') return;
     view = v;
-    document.querySelectorAll('.view').forEach(function (s) { s.classList.remove('on'); });
-    var el = $('view-' + v);
-    if (el) el.classList.add('on');
-    $('tabs').querySelectorAll('.tab').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-view') === v); });
-    closePanel();
+    syncTabs();
+    closePanel(true);
     renderAll();
+    if (!applying) pushNav();
+    updateBackBtn();
   }
 
   function moveTask(id, status) {
@@ -663,9 +777,34 @@
       renderAll();
     });
     $('roleBtn').addEventListener('click', cycleRole);
-    $('cardClose').addEventListener('click', closePanel);
-    $('scrim').addEventListener('click', closePanel);
-    $('modalClose').addEventListener('click', closeModal);
+    $('cardClose').addEventListener('click', function () { closePanel(); });
+    $('cardBack').addEventListener('click', function () { closePanel(); });
+    $('scrim').addEventListener('click', function () { closePanel(); });
+    $('modalClose').addEventListener('click', function () { closeModal(); });
+    $('modalBack').addEventListener('click', function () { closeModal(); });
+    $('backBtn').addEventListener('click', back);
+    window.addEventListener('popstate', function (e) {
+      navDepth = Math.max(0, navDepth - 1);
+      applySnapshot(e.state);
+    });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' || (e.altKey && e.key === 'ArrowLeft')) { e.preventDefault(); back(); }
+    });
+    var edge = null;
+    document.addEventListener('touchstart', function (e) {
+      if (e.touches.length !== 1) { edge = null; return; }
+      var x = e.touches[0].clientX, w = window.innerWidth;
+      if (x < 34) edge = { x: x, y: e.touches[0].clientY, dir: 1, t: Date.now() };
+      else if (x > w - 34) edge = { x: x, y: e.touches[0].clientY, dir: -1, t: Date.now() };
+      else edge = null;
+    }, { passive: true });
+    document.addEventListener('touchend', function (e) {
+      if (!edge) return;
+      var t = e.changedTouches[0];
+      var dx = t.clientX - edge.x, dy = Math.abs(t.clientY - edge.y);
+      if (Math.abs(dx) > 55 && dy < 70 && dx * edge.dir > 0 && (Date.now() - edge.t) < 900) back();
+      edge = null;
+    }, { passive: true });
     $('modal').addEventListener('click', function (e) { if (e.target === $('modal')) closeModal(); });
     $('addTaskBtn').addEventListener('click', function () { openTaskModal(null, {}); });
     $('addClientBtn').addEventListener('click', function () { openClientForm(); });
@@ -700,6 +839,8 @@
 
     renderAll();
     boot3D();
+    try { history.replaceState(currentSnap(), '', location.href.split('#')[0]); } catch (e) {}
+    updateBackBtn();
 
     if (location.search.indexOf('selftest') >= 0) setTimeout(runSelfTest, 400);
   }

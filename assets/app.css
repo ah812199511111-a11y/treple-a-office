@@ -53,6 +53,22 @@ small{font-size:12px}
 .badge-dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--bad);margin-inline-start:5px;vertical-align:middle}
 .tab.on .badge-dot{background:#08111a}
 .topbar-actions{display:flex;align-items:center;gap:8px;margin-inline-start:auto}
+.backbtn{
+  background:rgba(255,255,255,.06);border:1px solid var(--line2);color:var(--txt);
+  padding:8px 14px;border-radius:999px;font-size:13px;font-weight:700;cursor:pointer;
+  display:inline-flex;align-items:center;gap:6px;flex:0 0 auto;
+}
+.backbtn:hover{border-color:var(--yellow);color:#fff}
+.panel-back{
+  position:absolute;top:12px;inset-inline-end:16px;background:rgba(255,255,255,.06);
+  border:1px solid var(--line2);color:var(--txt);border-radius:999px;padding:5px 13px;
+  font-size:12px;font-weight:700;cursor:pointer;
+}
+.panel-back:hover{border-color:var(--yellow)}
+.mh-actions{display:flex;align-items:center;gap:8px}
+.modal-back{background:rgba(255,255,255,.06);border:1px solid var(--line2);color:var(--txt);
+  border-radius:999px;padding:5px 13px;font-size:12px;font-weight:700;cursor:pointer}
+.modal-back:hover{border-color:var(--yellow)}
 .save-state{font-size:12px;color:var(--muted);min-width:64px;text-align:center}
 
 /* ---------- buttons ---------- */
@@ -225,7 +241,7 @@ label.field>span{display:block;font-size:12px;color:var(--muted);margin-bottom:5
 @keyframes slideIn{from{transform:translateX(-24px);opacity:.4}to{transform:none;opacity:1}}
 .card-panel .close{position:absolute;top:10px;inset-inline-start:12px;background:transparent;border:0;color:var(--muted);font-size:24px;cursor:pointer;line-height:1}
 .scrim{position:fixed;inset:0;background:rgba(4,8,12,.55);z-index:55}
-.card-head{display:flex;gap:12px;align-items:center;margin-bottom:14px}
+.card-head{display:flex;gap:12px;align-items:center;margin-bottom:14px;padding-top:26px}
 .card-head .av{width:52px;height:52px;border-radius:16px;display:grid;place-items:center;font-weight:800;font-size:18px;color:#0a1017;flex:0 0 auto}
 .card-head h3{font-size:17px}
 .card-head .sub{font-size:12px;color:var(--muted)}
@@ -259,7 +275,12 @@ label.field>span{display:block;font-size:12px;color:var(--muted);margin-bottom:5
 /* ---------- portal ---------- */
 .portal{min-height:100dvh;overflow:auto;background:radial-gradient(120% 80% at 50% 0%,#12202e 0%,#0a1017 60%);padding:22px 16px 40px}
 .portal-inner{max-width:760px;margin:0 auto}
-.portal-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:26px}
+.portal-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
+.portal-nav{position:sticky;top:0;display:flex;gap:8px;padding:10px 0;margin-bottom:8px;
+  background:linear-gradient(180deg,#0a1017 72%,rgba(10,16,23,0));z-index:6}
+.portal-nav button{background:rgba(255,255,255,.06);border:1px solid var(--line2);color:var(--txt);
+  padding:7px 14px;border-radius:999px;font-size:13px;font-weight:600;cursor:pointer}
+.portal-nav button:hover{border-color:var(--cyan);color:#fff}
 .portal h1{font-size:26px;margin-bottom:4px}
 .portal-sub{color:var(--muted);font-size:13px;margin:0 0 16px}
 .portal-next{background:rgba(43,196,216,.1);border:1px solid rgba(43,196,216,.3);border-radius:14px;padding:12px;font-size:13px;margin-bottom:22px}
@@ -292,6 +313,9 @@ label.field>span{display:block;font-size:12px;color:var(--muted);margin-bottom:5
   }
   @keyframes sheetIn{from{transform:translateY(28px);opacity:.5}to{transform:none;opacity:1}}
   .card-panel .close{top:8px;inset-inline-start:auto;inset-inline-end:14px}
+  .panel-back{top:10px;inset-inline-end:auto;inset-inline-start:14px}
+  .topbar .backbtn{padding:6px 11px;font-size:12px}
+  .card-head{padding-top:34px}
   .banner{max-width:calc(100% - 28px);font-size:11px;top:42px}
   .stage-hint{max-width:64vw}
   .row3{grid-template-columns:1fr}
